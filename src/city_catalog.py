@@ -28,3 +28,9 @@ class CityCatalog:
 
     def get_city_names(self):
         return list(self.available_cities.keys())
+
+    def get_city(self, name):
+        if name in self.available_cities:
+            lat, lon = self.available_cities[name]
+            return City(name, lat, lon)
+        return None
