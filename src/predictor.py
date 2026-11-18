@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
 
 class TrendPredictor:
     def predict_next_days(self, city, days_to_predict=3):
@@ -7,25 +8,36 @@ class TrendPredictor:
             city.prediction = []
             return
 
-        df = pd.DataFrame({
-            'day': range(1, len(city.temperatures) + 1),
-            'temperature': city.temperatures
-        })
+        df = pd.DataFrame({'temperature': city.temperatures})
 
-        # Define X and Y as 2D arrays for sklearn
-        X_train = df[['day']] 
-        y_train = df['temperature']
+        df['lag_1'] = df['temperature'].shift(1)
+        df['lag_2'] = df['temperature'].shift(2)
+        df['lag_7'] = df['temperature'].shift(7)
 
-        # Create and train the model
-        model = LinearRegression()
-        model.fit(X_train, y_train)
+        df = df.dropna()
 
-        # Prepare the days to predict
-        last_day = len(city.temperatures)
-        future_days = pd.DataFrame({
-            'day': range(last_day + 1, last_day + 1 + days_to_predict)
-        })
+        X = df[['lag_1', 'lag_2', 'lag_7']]
+        y = df['temperature']
 
-        # Make the predictions and save the city
-        predictions = model.predict(future_days)
-        city.prediction = [round(temp, 1) for temp in predictions]
+        model = RandomForestRegressor(n_estimators=100, random_state=42)
+        model.fit(X, y)
+
+        current_temps = list(city.temperatures)
+        predictions = []
+
+        for _ in range(days_to_predict):
+            next_features = pd.DataFrame([{
+                'lag_1': current_temps[-1],
+                'lag_2': current_temps[-2],
+                'lag_7': current_temps[-7]
+            }])
+
+            pred_val = model.predict(next_features)[0]
+            rounded_val = round(float(pred_val), 1)
+            
+            predictions.append(rounded_val)
+
+            current_temps.append(rounded_val)
+
+        city.prediction = predictions
+

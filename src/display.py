@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 class DisplayWindow:
     def __init__(self, catalog, api, predictor):
@@ -8,74 +10,96 @@ class DisplayWindow:
         self.predictor = predictor
         
         self.root = tk.Tk()
-        self.root.title("Weather Predictor")
-        self.root.geometry("600x450") 
+        self.root.title("Weather Predictor Analytics")
+        self.root.geometry("850x650")
+        self.root.minsize(800, 600)
 
-        # Screen 1
-        self.frame_selection = tk.Frame(self.root)
-        self.frame_selection.pack(expand=True, fill="both", pady=40)
+        self.style = ttk.Style()
+        self.style.theme_use('clam')
 
-        tk.Label(self.frame_selection, text="Select a city to predict:", font=("Arial", 14)).pack(pady=10)
+        self.root.configure(bg="#f4f6f9")
+        self.style.configure('TFrame', background="#f4f6f9")
+        self.style.configure('TButton', font=('Segoe UI', 10), padding=6)
+        self.style.configure('TLabel', background="#f4f6f9", font=('Segoe UI', 10))
+
+        self.frame_selection = ttk.Frame(self.root, padding=40)
+        self.frame_selection.pack(expand=True, fill="both")
+
+        ttk.Label(self.frame_selection, text="Select a City for Weather Analysis", font=('Segoe UI', 18, 'bold')).pack(pady=20)
 
         self.cities = self.catalog.get_city_names()
-        self.combo = ttk.Combobox(self.frame_selection, values=self.cities, state="readonly", font=("Arial", 12))
-        self.combo.pack(pady=10)
+        self.combo = ttk.Combobox(self.frame_selection, values=self.cities, state="readonly", font=('Segoe UI', 12), width=25)
+        self.combo.pack(pady=15)
         if self.cities:
             self.combo.current(0)
 
-        self.btn = tk.Button(self.frame_selection, text="🔍 Predict Weather", font=("Arial", 12), command=self.on_click)
+        self.btn = ttk.Button(self.frame_selection, text="Run Prediction & Analytics", command=self.on_click)
         self.btn.pack(pady=20)
 
-        self.loading_label = tk.Label(self.frame_selection, text="", font=("Arial", 10), fg="gray")
-        self.loading_label.pack()
+        self.loading_label = ttk.Label(self.frame_selection, text="", font=('Segoe UI', 10), foreground="#666")
+        self.loading_label.pack(pady=10)
 
-        # Screen 2
-        self.frame_results = tk.Frame(self.root)
-
-        self.title_label = tk.Label(self.frame_results, text="", font=("Arial", 16, "bold"))
-        self.title_label.pack(pady=15)
-
-        self.past_label = tk.Label(self.frame_results, text="", font=("Arial", 12))
-        self.past_label.pack(pady=10)
+        self.frame_results = ttk.Frame(self.root, padding=20)
         
-        # Compare
-        self.api_future_label = tk.Label(self.frame_results, text="", font=("Arial", 12, "bold"), fg="#228B22") # Verde
-        self.api_future_label.pack(pady=5)
+        header_frame = ttk.Frame(self.frame_results)
+        header_frame.pack(fill="x", pady=10)
 
-        self.ml_future_label = tk.Label(self.frame_results, text="", font=("Arial", 12, "bold"), fg="#0055aa") # Azul
-        self.ml_future_label.pack(pady=5)
+        self.title_label = ttk.Label(header_frame, text="", font=('Segoe UI', 16, 'bold'))
+        self.title_label.pack(side="left")
 
-        self.back_btn = tk.Button(self.frame_results, text="⬅ Go Back", font=("Arial", 10), command=self.on_back_click)
-        self.back_btn.pack(pady=25)
+        self.back_btn = ttk.Button(header_frame, text="← Back", command=self.on_back_click)
+        self.back_btn.pack(side="right")
+
+        self.fig = Figure(figsize=(7, 4.5), dpi=100)
+        self.ax = self.fig.add_subplot(111)
+        self.canvas = FigureCanvasTkAgg(self.fig, master=self.frame_results)
+        self.canvas.get_tk_widget().pack(fill="both", expand=True, pady=10)
 
     def on_click(self):
         selected_name = self.combo.get()
         city = self.catalog.create_city(selected_name)
         
-        self.loading_label.config(text="Loading...")
+        self.loading_label.config(text="Fetching data and running ML model...")
         self.root.update()
 
         if self.api.fetch_temperatures(city):
             self.predictor.predict_next_days(city)
 
-            past_str = "  |  ".join(f"{t}°C" for t in city.temperatures)
-            api_str = "  |  ".join(f"{t}°C" for t in getattr(city, 'api_prediction', []))
-            ml_str = "  |  ".join(f"{t}°C" for t in city.prediction)
+            past_temps = city.temperatures[-7:]
+            api_pred = getattr(city, 'api_prediction', [])
+            ml_pred = city.prediction
 
-            self.title_label.config(text=f"Weather Forecast: {city.name}")
-            self.past_label.config(text=f"Past 7 days:\n{past_str}")
-            self.api_future_label.config(text=f"Official Forecast (Next 3 days):\n{api_str}")
-            self.ml_future_label.config(text=f"Machine Learning Forecast (Next 3 days):\n{ml_str}")
+            self.title_label.config(text=f"Forecast Analysis: {city.name}")
+            
+            self.ax.clear()
+            
+            x_past = list(range(1, 8))
+            x_future = list(range(7, 11))
+
+            y_api = [past_temps[-1]] + api_pred
+            y_ml = [past_temps[-1]] + ml_pred
+
+            self.ax.plot(x_past, past_temps, marker='o', color='#333333', linewidth=2, label='Past 7 Days')
+            self.ax.plot(x_future, y_api, marker='s', linestyle='--', color='#228B22', linewidth=2, label='API Forecast')
+            self.ax.plot(x_future, y_ml, marker='^', linestyle='--', color='#0055aa', linewidth=2, label='ML Forecast')
+
+            self.ax.set_title("Temperature Evolution (°C)", fontsize=12, fontweight='bold', pad=10)
+            self.ax.set_xlabel("Timeline (Days)", fontsize=10)
+            self.ax.set_ylabel("Temperature (°C)", fontsize=10)
+            self.ax.grid(True, linestyle=':', alpha=0.6)
+            self.ax.legend(loc='best', frameon=True)
+            
+            self.canvas.draw()
 
             self.frame_selection.pack_forget()
-            self.frame_results.pack(expand=True, fill="both", pady=20)
+            self.frame_results.pack(expand=True, fill="both")
         else:
-            self.loading_label.config(text="Error fetching data from API.", fg="red")
+            self.loading_label.config(text="Error fetching data from API.", foreground="red")
 
     def on_back_click(self):
         self.loading_label.config(text="")
         self.frame_results.pack_forget()
-        self.frame_selection.pack(expand=True, fill="both", pady=40)
+        self.frame_selection.pack(expand=True, fill="both")
 
     def run(self):
         self.root.mainloop()
