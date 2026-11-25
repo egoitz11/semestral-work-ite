@@ -1,69 +1,112 @@
-# semestral-work-ite
+# Weather Trend Predictor
 
-A desktop tool that forecasts the daily maximum temperature of a city for
-today and the next 3 days.
+A simple desktop application that shows where the temperature of a city is
+heading over the next few days.
 
-It downloads two years of temperature history from the free
-[Open-Meteo](https://open-meteo.com/) API, trains a simple linear regression
-model and draws a chart that compares:
+## What it does
 
-- the last 7 days of real temperatures,
-- the forecast from the Open-Meteo API,
-- the forecast from our own model (ML Forecast).
+You choose a city and the application shows one chart with:
 
-The window also shows how accurate the model was on the last 60 days.
+- **The last 7 days**: the real maximum temperature of each day.
+- **Professional forecast**: the forecast published by Open-Meteo, a free
+  weather service.
+- **Our forecast**: a prediction made by our own model, using only the
+  temperatures of the past two years.
 
-## Requirements
+Both forecasts cover **today and the next 3 days**, so they can be compared
+side by side.
 
-- Python 3.10 or newer
-- Internet connection (to call the Open-Meteo API)
+Below the chart, the application also shows **how accurate our model has been
+recently**, so the user knows how much to trust it.
 
-## Installation
+## Who it is for
+
+Anyone who needs a quick view of the temperature trend in a city, for
+example to plan events, deliveries, stock of seasonal products or travel.
+No technical knowledge is needed: choose a city and press one button.
+
+21 cities are available, including Madrid, Paris, London, Berlin, Prague,
+Tokyo, Washington D.C., Mexico City, Buenos Aires and Canberra.
+
+## How to use it
+
+1. Open the application.
+2. Choose a city from the list.
+3. Press **Run Prediction & Analytics**.
+4. Read the chart. Day **0** is today; negative days are the past.
+5. Press **← Back** to choose another city.
+
+## How accurate is it?
+
+We measure the accuracy by asking the model to "predict" the last 60 days,
+which have already happened, and comparing its answers with the real values.
+
+As a reference, we also measure the simplest possible guess: *"the
+temperature will be the same as today"*. A useful model must do better than
+that guess.
+
+Results for the 21 cities (November 2026), average error per day:
+
+| Method                  | Average error |
+|-------------------------|---------------|
+| Our model               | **2.2 °C**    |
+| "Same as today" guess   | 2.5 °C        |
+
+Our model is better than the simple guess in all 21 cities, with an error
+about 14% lower on average.
+
+### Limitations
+
+- Our model only looks at past temperatures. It cannot see a cold front or a
+  storm coming, so sudden changes are missed.
+- The professional forecast uses much more information (wind, pressure,
+  clouds...) and is usually more accurate. **For important decisions, rely on
+  the professional forecast**; use our model to see the general trend and as
+  a second opinion.
+- An internet connection is needed.
+
+## Data source
+
+All data comes from [Open-Meteo](https://open-meteo.com/), a free and open
+weather service. No account or payment is needed.
+
+---
+
+## For the technical team
+
+**Requirements:** Python 3.10 or newer.
+
+**Install:**
 
 ```bash
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux / macOS
-source .venv/bin/activate
-
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux / macOS
 pip install -r requirements.txt
 ```
 
-## Usage
+**Run the application:**
 
 ```bash
 python main.py
 ```
 
-1. Choose a city from the list.
-2. Click **Run Prediction & Analytics**.
-3. The chart shows the past week and both forecasts. Click **← Back** to choose another city.
-
-## Running the tests
+**Run the tests** (no internet needed):
 
 ```bash
 python -m pytest
 ```
 
-The tests do not need internet: the API calls are replaced by fake
-responses (`unittest.mock`).
-
-## Project structure
+**Project structure:**
 
 ```
-main.py               Entry point: creates the objects and opens the window
+main.py               Starts the application
 src/
-  city.py             City: name, coordinates and its temperature data
-  city_catalog.py     List of available cities and their coordinates
-  api_client.py       Downloads data from the Open-Meteo API
-  predictor.py        Linear regression model and its evaluation
-  display.py          Tkinter window with the matplotlib chart
-tests/                Unit tests (pytest)
-docs/                 Extra documentation
+  city.py             City data
+  city_catalog.py     List of available cities
+  api_client.py       Downloads data from Open-Meteo
+  predictor.py        Prediction model (linear regression) and accuracy check
+  display.py          Window and chart
+tests/                Automatic tests
+docs/                 Technical documentation
 ```
-
-## Documentation
-
-- [docs/architecture.md](docs/architecture.md) – how the classes work together
-- [docs/model.md](docs/model.md) – how the prediction model works and how accurate it is

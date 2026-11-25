@@ -12,15 +12,6 @@ HISTORY_DAYS = 730   # about 2 years of history to train the model
 
 class WeatherAPIClient:
     def fetch_temperatures(self, city):
-        """Fill the city with past temperatures and the API forecast.
-
-        After a successful call:
-          city.dates          -> list of "YYYY-MM-DD" strings, up to yesterday
-          city.temperatures   -> daily max temperature for each date (may contain None)
-          city.api_prediction -> Open-Meteo forecast for today + 3 days
-
-        Returns True on success, False if anything went wrong.
-        """
         try:
             recent = self._get_daily(FORECAST_URL, {
                 "latitude": city.lat,
@@ -40,8 +31,6 @@ class WeatherAPIClient:
         except Exception:
             return False
 
-        # Join both sources by date. The recent values from the forecast API
-        # replace the archive ones (the archive can be a few days behind).
         temps_by_date = dict(zip(history["time"], history["temperature_2m_max"]))
         recent_past = zip(recent["time"][:PAST_DAYS], recent["temperature_2m_max"][:PAST_DAYS])
         for day, temp in recent_past:
@@ -54,7 +43,6 @@ class WeatherAPIClient:
         return True
 
     def _get_daily(self, url, params):
-        """Call one Open-Meteo endpoint and return its "daily" block."""
         params = dict(params, daily="temperature_2m_max", timezone="auto")
         response = requests.get(url, params=params, timeout=15)
         response.raise_for_status()

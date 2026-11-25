@@ -19,10 +19,7 @@ def days(first_day, count):
     return [f"2026-11-{d:02d}" for d in range(first_day, first_day + count)]
 
 
-# Forecast API: 3 past days (Nov 1-3, values 1-3) + today and 3 more (Nov 4-7).
-# PAST_DAYS is patched to 3 to keep the fake data short.
 FORECAST = fake_response(days(1, 7), [1.0, 2.0, 3.0, 100.0, 101.0, 102.0, 103.0])
-# Archive API: Oct 31 - Nov 3. Nov 3 is still missing (None) in the archive.
 ARCHIVE = fake_response(["2026-10-31"] + days(1, 3), [-1.0, 50.0, 50.0, None])
 
 
@@ -38,7 +35,6 @@ def test_joins_history_and_recent_days():
 
     assert ok is True
     assert city.dates == ["2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03"]
-    # Oct 31 only exists in the archive; Nov 1-3 come from the forecast API.
     assert city.temperatures == [-1.0, 1.0, 2.0, 3.0]
     assert city.api_prediction == [100.0, 101.0, 102.0, 103.0]
 
