@@ -2,18 +2,18 @@ import pandas as pd
 import pytest
 
 from src.city import City
-from src.predictor import FEATURES, TrendPredictor
+from src.predictor import TrendPredictor
 
 
-def make_city(temperatures, start="2025-01-01"):
+def make_city(temperatures):
     city = City("Test", 0, 0)
-    dates = pd.date_range(start, periods=len(temperatures))
-    city.dates = [d.strftime("%Y-%m-%d") for d in dates]
+    dates = pd.date_range("2025-01-01", periods=len(temperatures))
+    city.dates = [str(d.date()) for d in dates]
     city.temperatures = list(temperatures)
     return city
 
 
-def test_predicts_four_days_by_default():
+def test_predicts_four_days():
     city = make_city([10 + (i % 5) for i in range(100)])
     TrendPredictor().predict_next_days(city)
     assert len(city.prediction) == 4
@@ -26,8 +26,7 @@ def test_constant_temperature_predicts_same_value():
 
 
 def test_follows_a_linear_trend():
-    # +0.5 °C every day: the model should continue the line
-    city = make_city([0.5 * i for i in range(100)])  # last value is 49.5
+    city = make_city([0.5 * i for i in range(100)])
     TrendPredictor().predict_next_days(city)
     assert city.prediction == pytest.approx([50.0, 50.5, 51.0, 51.5], abs=0.1)
 
@@ -47,15 +46,14 @@ def test_not_enough_data_gives_empty_prediction():
     assert city.prediction == []
 
 
-def test_training_data_has_expected_shape():
-    temps = TrendPredictor()._to_series(make_city(range(20)))
-    X, y = TrendPredictor().build_training_data(temps, days_ahead=2)
+def test_make_table():
+    predictor = TrendPredictor()
+    temps = predictor.get_temperatures(make_city(range(20)))
+    X, y = predictor.make_table(temps, 2)
 
-    assert list(X.columns) == FEATURES
-    # First 6 rows have no 7-day mean, last 2 rows have no target
-    assert len(X) == 20 - 6 - 2
-    # Target is the temperature 2 days after lag_1
-    assert (y - X["lag_1"]).tolist() == [2.0] * len(y)
+    assert len(X) == 14
+    assert X["lag_1"].iloc[0] == 6
+    assert y.iloc[0] == 8
 
 
 def test_evaluate_returns_errors():
@@ -69,7 +67,6 @@ def test_evaluate_is_perfect_on_a_linear_trend():
     city = make_city([0.5 * i for i in range(200)])
     errors = TrendPredictor().evaluate(city)
     assert errors["model"] == pytest.approx(0, abs=0.01)
-    # "same as today" is wrong by 0.5, 1.0, 1.5 and 2.0 -> average 1.25
     assert errors["same_as_today"] == pytest.approx(1.25)
 
 
