@@ -66,25 +66,28 @@ class DisplayWindow:
             self.predictor.predict_next_days(city)
 
             past_temps = city.temperatures[-7:]
-            api_pred = getattr(city, 'api_prediction', [])
+            api_pred = city.api_prediction
             ml_pred = city.prediction
 
             self.title_label.config(text=f"Forecast Analysis: {city.name}")
             
             self.ax.clear()
             
-            x_past = list(range(1, 8))
-            x_future = list(range(7, 11))
+            # Day 0 = today. Past days are negative (-7 .. -1).
+            x_past = list(range(-len(past_temps), 0))
+            x_api = [-1] + list(range(len(api_pred)))
+            x_ml = [-1] + list(range(len(ml_pred)))
 
             y_api = [past_temps[-1]] + api_pred
             y_ml = [past_temps[-1]] + ml_pred
 
             self.ax.plot(x_past, past_temps, marker='o', color='#333333', linewidth=2, label='Past 7 Days')
-            self.ax.plot(x_future, y_api, marker='s', linestyle='--', color='#228B22', linewidth=2, label='API Forecast')
-            self.ax.plot(x_future, y_ml, marker='^', linestyle='--', color='#0055aa', linewidth=2, label='ML Forecast')
+            self.ax.plot(x_api, y_api, marker='s', linestyle='--', color='#228B22', linewidth=2, label='API Forecast')
+            self.ax.plot(x_ml, y_ml, marker='^', linestyle='--', color='#0055aa', linewidth=2, label='ML Forecast')
 
             self.ax.set_title("Temperature Evolution (°C)", fontsize=12, fontweight='bold', pad=10)
-            self.ax.set_xlabel("Timeline (Days)", fontsize=10)
+            self.ax.axvline(0, color='#999999', linewidth=1)
+            self.ax.set_xlabel("Days (0 = today)", fontsize=10)
             self.ax.set_ylabel("Temperature (°C)", fontsize=10)
             self.ax.grid(True, linestyle=':', alpha=0.6)
             self.ax.legend(loc='best', frameon=True)

@@ -3,8 +3,9 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 
 class TrendPredictor:
-    def predict_next_days(self, city, days_to_predict=3):
-        if not city.temperatures or len(city.temperatures) < 2:
+    def predict_next_days(self, city, days_to_predict=4):
+        # lag_7 needs at least 8 values to build one training row
+        if len(city.temperatures) < 8:
             city.prediction = []
             return
 
