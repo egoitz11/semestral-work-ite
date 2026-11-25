@@ -55,6 +55,9 @@ class DisplayWindow:
         self.canvas = FigureCanvasTkAgg(self.fig, master=self.frame_results)
         self.canvas.get_tk_widget().pack(fill="both", expand=True, pady=10)
 
+        self.accuracy_label = ttk.Label(self.frame_results, text="", font=('Segoe UI', 10))
+        self.accuracy_label.pack(pady=5)
+
     def on_click(self):
         selected_name = self.combo.get()
         city = self.catalog.create_city(selected_name)
@@ -64,6 +67,7 @@ class DisplayWindow:
 
         if self.api.fetch_temperatures(city):
             self.predictor.predict_next_days(city)
+            self.accuracy_label.config(text=self.accuracy_text(city))
 
             past_temps = city.temperatures[-7:]
             api_pred = city.api_prediction
@@ -98,6 +102,13 @@ class DisplayWindow:
             self.frame_results.pack(expand=True, fill="both")
         else:
             self.loading_label.config(text="Error fetching data from API.", foreground="red")
+
+    def accuracy_text(self, city):
+        errors = self.predictor.evaluate(city)
+        if errors is None:
+            return "Not enough data to measure the model accuracy."
+        return (f"ML model average error on the last 60 days: {errors['model']} °C  "
+                f"(guessing 'same as today': {errors['same_as_today']} °C)")
 
     def on_back_click(self):
         self.loading_label.config(text="")

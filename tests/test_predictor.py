@@ -56,3 +56,23 @@ def test_training_data_has_expected_shape():
     assert len(X) == 20 - 6 - 2
     # Target is the temperature 2 days after lag_1
     assert (y - X["lag_1"]).tolist() == [2.0] * len(y)
+
+
+def test_evaluate_returns_errors():
+    city = make_city([10 + (i % 5) for i in range(200)])
+    errors = TrendPredictor().evaluate(city)
+    assert set(errors) == {"model", "same_as_today"}
+    assert errors["model"] >= 0
+
+
+def test_evaluate_is_perfect_on_a_linear_trend():
+    city = make_city([0.5 * i for i in range(200)])
+    errors = TrendPredictor().evaluate(city)
+    assert errors["model"] == pytest.approx(0, abs=0.01)
+    # "same as today" is wrong by 0.5, 1.0, 1.5 and 2.0 -> average 1.25
+    assert errors["same_as_today"] == pytest.approx(1.25)
+
+
+def test_evaluate_without_enough_data_returns_none():
+    city = make_city([10] * 50)
+    assert TrendPredictor().evaluate(city) is None

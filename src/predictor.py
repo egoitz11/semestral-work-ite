@@ -39,6 +39,37 @@ class TrendPredictor:
 
         city.prediction = predictions
 
+    def evaluate(self, city, test_days=60, days_to_predict=4):
+        """Check how good the model is on data it has not seen.
+
+        The model is trained without the last `test_days` days and then
+        asked to predict them. Returns the mean absolute error in °C of
+        the model and of a naive guess ("same temperature as today"),
+        or None if there is not enough data.
+        """
+        temps = self._to_series(city)
+        model_errors = []
+        naive_errors = []
+
+        for days_ahead in range(1, days_to_predict + 1):
+            X, y = self.build_training_data(temps, days_ahead)
+            if len(X) < MIN_TRAINING_ROWS + test_days:
+                return None
+
+            X_train, y_train = X[:-test_days], y[:-test_days]
+            X_test, y_test = X[-test_days:], y[-test_days:]
+
+            model = LinearRegression()
+            model.fit(X_train, y_train)
+
+            model_errors.extend(abs(model.predict(X_test) - y_test))
+            naive_errors.extend(abs(X_test["lag_1"] - y_test))
+
+        return {
+            "model": round(float(np.mean(model_errors)), 2),
+            "same_as_today": round(float(np.mean(naive_errors)), 2),
+        }
+
     def build_features(self, temps, days_ahead):
         """One row per day with the values known on that day."""
         target_dates = temps.index + pd.Timedelta(days=days_ahead)
