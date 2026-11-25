@@ -22,6 +22,7 @@ def test_create_unknown_city_returns_none():
 
 def test_new_city_has_empty_data():
     city = City("Test", 0, 0)
+    assert city.dates == []
     assert city.temperatures == []
     assert city.api_prediction == []
     assert city.prediction == []
