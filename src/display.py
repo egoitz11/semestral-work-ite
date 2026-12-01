@@ -1,10 +1,15 @@
+"""Window of the program, made with tkinter, that shows the chart."""
+
 import tkinter as tk
 from tkinter import ttk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 class DisplayWindow:
+    """Main window. It has a screen to choose the city and one for the results."""
+
     def __init__(self, catalog, api, predictor):
+        """Create the window and the two screens (selection and results)."""
         self.catalog = catalog
         self.api = api
         self.predictor = predictor
@@ -59,6 +64,7 @@ class DisplayWindow:
         self.accuracy_label.pack(pady=5)
 
     def on_click(self):
+        """Download the data, run the model and draw the chart."""
         selected_name = self.combo.get()
         city = self.catalog.create_city(selected_name)
         
@@ -77,7 +83,7 @@ class DisplayWindow:
             
             self.ax.clear()
             
-            # Day 0 = today. Past days are negative (-7 .. -1).
+            # day 0 is today, the past days are negative
             x_past = list(range(-len(past_temps), 0))
             x_api = [-1] + list(range(len(api_pred)))
             x_ml = [-1] + list(range(len(ml_pred)))
@@ -104,6 +110,7 @@ class DisplayWindow:
             self.loading_label.config(text="Error fetching data from API.", foreground="red")
 
     def accuracy_text(self, city):
+        """Return the text with the error of the model and the simple guess."""
         errors = self.predictor.evaluate(city)
         if errors is None:
             return "Not enough data to measure the model accuracy."
@@ -111,9 +118,11 @@ class DisplayWindow:
                 f"(guessing 'same as today': {errors['same_as_today']} °C)")
 
     def on_back_click(self):
+        """Go back to the screen to choose a city."""
         self.loading_label.config(text="")
         self.frame_results.pack_forget()
         self.frame_selection.pack(expand=True, fill="both")
 
     def run(self):
+        """Start the window."""
         self.root.mainloop()

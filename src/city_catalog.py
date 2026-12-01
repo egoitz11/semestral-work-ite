@@ -1,7 +1,12 @@
+"""List of the cities that the user can choose."""
+
 from src.city import City
 
 class CityCatalog:
+    """Keeps the cities and their coordinates."""
+
     def __init__(self):
+        """Fill the dictionary with the cities (name: (lat, lon))."""
         self.available_cities ={
             "Madrid": (40.4168, -3.7038),
             "Paris": (48.8566, 2.3522),
@@ -27,9 +32,11 @@ class CityCatalog:
         }
 
     def get_city_names(self):
+        """Return a list with the names of the cities."""
         return list(self.available_cities.keys())
 
     def create_city(self, name):
+        """Return a City object, or None if the city is not in the list."""
         if name in self.available_cities:
             lat, lon = self.available_cities[name]
             return City(name, lat, lon)

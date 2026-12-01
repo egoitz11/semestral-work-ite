@@ -36,6 +36,15 @@ Tokyo, Washington D.C., Mexico City, Buenos Aires and Canberra.
 4. Read the chart. Day **0** is today; negative days are the past.
 5. Press **← Back** to choose another city.
 
+### Input and output
+
+- **Input:** the name of a city, chosen from the list. The user doesn't write
+  anything else. The program downloads the temperatures by itself.
+- **Output:** a chart with three lines (temperature in °C for each day) and a
+  text with the average error of our model in the last 60 days.
+- If there is no internet or the API fails, the message *"Error fetching data
+  from API."* appears in red and no chart is shown.
+
 ## How accurate is it?
 
 We measure the accuracy by asking the model to "predict" the last 60 days,
@@ -94,8 +103,11 @@ python main.py
 **Run the tests** (no internet needed):
 
 ```bash
-python -m pytest
+python test_main.py
 ```
+
+The testing approach and the test inputs and outputs are explained in
+[docs/tests.md](docs/tests.md).
 
 **Project structure:**
 
@@ -108,5 +120,10 @@ src/
   predictor.py        Prediction model (linear regression) and accuracy check
   display.py          Window and chart
 tests/                Automatic tests
-docs/                 Technical documentation
+test_main.py          Runs all the tests
+docs/                 Tests explanation and diagrams
 ```
+
+## License
+
+This project uses the MIT license, see [LICENSE](LICENSE).

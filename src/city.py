@@ -1,9 +1,14 @@
+"""City class that keeps the data of one city."""
+
 class City:
+    """A city with its position and its temperatures."""
+
     def __init__(self, name, lat, lon):
+        """Save the name and coordinates, the lists start empty."""
         self.name = name
         self.lat = lat
         self.lon = lon
-        self.dates = []           # "YYYY-MM-DD" of each past temperature
-        self.temperatures = []    # past daily max temperatures (oldest first)
-        self.api_prediction = []  # Open-Meteo forecast for the next days
-        self.prediction = []      # our own model's forecast for the next days
+        self.dates = []           # dates of the past days "YYYY-MM-DD"
+        self.temperatures = []    # max temperature of each past day
+        self.api_prediction = []  # forecast of Open-Meteo
+        self.prediction = []      # forecast of our model
