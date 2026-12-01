@@ -75,7 +75,7 @@ class DisplayWindow:
         self.loading_label.pack()
 
     def build_results_screen(self):
-        """Screen with the chart and the accuracy of the model"""
+        """Screen with the chart"""
         self.frame_results = ttk.Frame(self.root, padding=20)
 
         header = ttk.Frame(self.frame_results)
@@ -94,9 +94,6 @@ class DisplayWindow:
         self.canvas = FigureCanvasTkAgg(self.fig, master=card)
         self.canvas.get_tk_widget().pack(fill="both", expand=True)
 
-        self.accuracy_label = ttk.Label(self.frame_results, text="", font=(FONT, 11))
-        self.accuracy_label.pack(pady=(10, 0))
-
     def on_click(self):
         """Download the data, run the model and show the chart"""
         city = self.catalog.create_city(self.combo.get())
@@ -113,7 +110,6 @@ class DisplayWindow:
             return
 
         self.predictor.predict_next_days(city)
-        self.show_accuracy(city)
         self.title_label.config(text=f"Forecast for {city.name}")
         self.draw_chart(city)
 
@@ -152,21 +148,6 @@ class DisplayWindow:
 
         self.fig.tight_layout()
         self.canvas.draw()
-
-    def show_accuracy(self, city):
-        """Show the error of the model, green if it beats the simple guess"""
-        errors = self.predictor.evaluate(city)
-        if errors is None:
-            self.accuracy_label.config(text="Not enough data to measure the model accuracy",
-                                       foreground=GREY)
-            return
-
-        better = errors["model"] < errors["same_as_today"]
-        self.accuracy_label.config(
-            text=f"ML model average error on the last 60 days: {errors['model']} °C   "
-                 f"vs {errors['same_as_today']} °C if we guess the same as today",
-            foreground=GREEN if better else RED,
-        )
 
     def on_back_click(self):
         """Go back to the city list"""

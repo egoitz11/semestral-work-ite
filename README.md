@@ -1,130 +1,112 @@
 # Weather Trend Predictor
 
-A simple desktop application that shows where the temperature of a city is
-heading over the next few days.
+A desktop program that shows how the temperature of a city will change in the next days.
 
 ## What it does
 
-You choose a city and the application shows one chart with:
+You choose a city and the program shows a chart with three lines:
 
-- **The last 7 days**: the real maximum temperature of each day.
-- **Professional forecast**: the forecast published by Open-Meteo, a free
-  weather service.
-- **Our forecast**: a prediction made by our own model, using only the
-  temperatures of the past two years.
+- The last 7 days, the real maximum temperature of each day.
+- The forecast of Open-Meteo, a free weather service.
+- The forecast of our own model, made only with the temperatures of the last 2 years.
 
-Both forecasts cover **today and the next 3 days**, so they can be compared
-side by side.
-
-Below the chart, the application also shows **how accurate our model has been
-recently**, so the user knows how much to trust it.
+Both forecasts are for today and the next 3 days, so you can compare them.
 
 ## Who it is for
 
-Anyone who needs a quick view of the temperature trend in a city, for
-example to plan events, deliveries, stock of seasonal products or travel.
-No technical knowledge is needed: choose a city and press one button.
+Anyone who wants a quick look at the temperature trend of a city, for example to plan a trip or an event. You do not need any technical knowledge.
 
-21 cities are available, including Madrid, Paris, London, Berlin, Prague,
-Tokyo, Washington D.C., Mexico City, Buenos Aires and Canberra.
+There are 21 cities, for example Madrid, Paris, London, Prague, Tokyo and Mexico City.
 
-## How to use it
+## Installation
 
-1. Open the application.
-2. Choose a city from the list.
-3. Press **Run Prediction & Analytics**.
-4. Read the chart. Day **0** is today; negative days are the past.
-5. Press **← Back** to choose another city.
+You need Python 3.10 or newer.
 
-### Input and output
-
-- **Input:** the name of a city, chosen from the list. The user doesn't write
-  anything else. The program downloads the temperatures by itself.
-- **Output:** a chart with three lines (temperature in °C for each day) and a
-  text with the average error of our model in the last 60 days. The text is
-  green if our model is better than guessing the same as today, red if not.
-- If there is no internet or the API fails, the message *"Error fetching data
-  from API."* appears in red and no chart is shown.
-
-## How accurate is it?
-
-We measure the accuracy by asking the model to "predict" the last 60 days,
-which have already happened, and comparing its answers with the real values.
-
-As a reference, we also measure the simplest possible guess: *"the
-temperature will be the same as today"*. A useful model must do better than
-that guess.
-
-Results for the 21 cities (November 2026), average error per day:
-
-| Method                  | Average error |
-|-------------------------|---------------|
-| Our model               | **2.2 °C**    |
-| "Same as today" guess   | 2.5 °C        |
-
-Our model is better than the simple guess in all 21 cities, with an error
-about 14% lower on average.
-
-### Limitations
-
-- Our model only looks at past temperatures. It cannot see a cold front or a
-  storm coming, so sudden changes are missed.
-- The professional forecast uses much more information (wind, pressure,
-  clouds...) and is usually more accurate. **For important decisions, rely on
-  the professional forecast**; use our model to see the general trend and as
-  a second opinion.
-- An internet connection is needed.
-
-## Data source
-
-All data comes from [Open-Meteo](https://open-meteo.com/), a free and open
-weather service. No account or payment is needed.
-
----
-
-## For the technical team
-
-**Requirements:** Python 3.10 or newer.
-
-**Install:**
-
-```bash
+```
 python -m venv .venv
-.venv\Scripts\activate          # Windows
-source .venv/bin/activate       # Linux / macOS
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-**Run the application:**
+On Linux or macOS use source .venv/bin/activate instead of the second line.
 
-```bash
-python main.py
+## How to use it
+
+1. Run the program with python main.py
+2. Choose a city from the list.
+3. Press the button Run Prediction & Analytics.
+4. Look at the chart. Day 0 is today and the negative days are the past.
+5. Press Back to choose another city.
+
+Input: the name of a city from the list. The user does not write anything.
+
+Output: a chart with three lines, the temperature in °C of each day.
+
+If there is no internet or the API fails, the program shows the message "Error fetching data from API." in red and no chart.
+
+## How it works
+
+1. The user chooses a city and presses the button.
+2. The program downloads the maximum temperatures from Open-Meteo, the last 2 years and the forecast of the next days.
+3. Our model predicts today and the next 3 days from the past temperatures.
+4. The program shows the chart.
+
+![Program flow](docs/diagrams/program_flow.png)
+
+The code has 5 classes and each one has one job.
+
+![Classes](docs/diagrams/class_diagram.png)
+
+## How accurate is it
+
+To measure it, the function evaluate() in predictor.py makes the model predict the last 60 days, which already happened, and compares its answers with the real temperatures. The window does not show this result.
+
+We also measure a very simple guess, that the temperature will be the same as today. A useful model has to be better than this guess.
+
+Average error per day in the 21 cities in November 2026:
+
+- Our model: 2.2 °C
+- Same as today guess: 2.5 °C
+
+Our model is better than the simple guess in all 21 cities, with an error about 14% lower on average.
+
+## Limitations
+
+- The model only uses past temperatures, so it cannot see a storm or a cold front coming.
+- The forecast of Open-Meteo uses more data like wind and pressure, so it is usually more accurate. For important things use that one.
+- You need internet.
+
+## Tests
+
+To run all the tests (no internet needed):
+
 ```
-
-**Run the tests** (no internet needed):
-
-```bash
 python test_main.py
 ```
 
-The testing approach and the test inputs and outputs are explained in
-[docs/tests.md](docs/tests.md).
+The tests are explained in [docs/tests.md](docs/tests.md).
 
-**Project structure:**
+## Project structure
 
 ```
-main.py               Starts the application
+main.py               starts the program
 src/
-  city.py             City data
-  city_catalog.py     List of available cities
-  api_client.py       Downloads data from Open-Meteo
-  predictor.py        Prediction model (linear regression) and accuracy check
-  display.py          Window and chart
-tests/                Automatic tests
-test_main.py          Runs all the tests
-docs/                 Tests explanation
+  city.py             data of a city
+  city_catalog.py     list of cities
+  api_client.py       downloads the data from Open-Meteo
+  predictor.py        prediction model and accuracy
+  display.py          window and chart
+tests/                tests
+test_main.py          runs all the tests
+docs/
+  tests.md            explanation of the tests
+  diagrams/           flow and class diagrams
 ```
+
+## Data source
+
+All the data comes from [Open-Meteo](https://open-meteo.com/). It is free and it does not need an account.
 
 ## License
 
-This project uses the MIT license, see [LICENSE](LICENSE).
+MIT license, see [LICENSE](LICENSE).
