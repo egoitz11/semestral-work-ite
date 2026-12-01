@@ -1,4 +1,4 @@
-"""Predicts the temperature of the next days."""
+"""Predicts the temperature of the next days"""
 
 import numpy as np
 import pandas as pd
@@ -6,10 +6,10 @@ from sklearn.linear_model import LinearRegression
 
 
 class TrendPredictor:
-    """Linear regression model for the temperature."""
+    """Linear regression model for the temperature"""
 
     def predict_next_days(self, city, days=4):
-        """Predict the next days and save them in the city."""
+        """Predict today and the next 3 days and save them in the city"""
         temps = self.get_temperatures(city)
         city.prediction = []
         if len(temps) < 40:
@@ -22,7 +22,8 @@ class TrendPredictor:
             city.prediction.append(round(float(prediction), 1))
 
     def evaluate(self, city, test_days=60, days=4):
-        """Return the mean error of the model on the last days."""
+        """Return the mean error of the model on the last days"""
+        # mean error on the last days compared with just using today
         temps = self.get_temperatures(city)
         if len(temps) < 100:
             return None
@@ -44,7 +45,8 @@ class TrendPredictor:
         }
 
     def make_table(self, temps, day):
-        """Make the table used to train the model."""
+        """Make the table to train the model"""
+        # one row per day, y is the temperature some days later
         angle = 2 * np.pi * (temps.index.day_of_year + day) / 365
         X = pd.DataFrame({
             "lag_1": temps,
@@ -58,6 +60,7 @@ class TrendPredictor:
         return X[6:], y[6:]
 
     def get_temperatures(self, city):
-        """Return the temperatures of the city without empty values."""
+        """Return the temperatures as a series without empty values"""
+        # fill the empty values
         temps = pd.Series(city.temperatures, index=pd.to_datetime(city.dates), dtype=float)
         return temps.interpolate().bfill()

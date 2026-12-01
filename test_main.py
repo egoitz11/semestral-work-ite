@@ -1,15 +1,11 @@
-"""Run the whole test suite with a single command.
-
-Usage:
-    python test_main.py
-"""
+"""Runs all the tests, use python test_main.py"""
 
 import sys
 import pytest
 
 
 def main():
-    """Run every test in the tests folder and return pytest's exit code."""
+    """Run the tests folder with pytest"""
     return pytest.main(["tests", "-v"])
 
 

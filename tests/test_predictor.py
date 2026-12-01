@@ -1,5 +1,4 @@
-"""Tests for the prediction model. They use made up temperatures where
-the correct answer is easy to know."""
+"""Tests of the model with made up temperatures where the answer is easy to know"""
 
 import pandas as pd
 import pytest
@@ -9,7 +8,7 @@ from src.predictor import TrendPredictor
 
 
 def make_city(temperatures):
-    """Create a city with one temperature per day starting in 2025-01-01."""
+    """Create a city with one temperature per day from 2025-01-01"""
     city = City("Test", 0, 0)
     dates = pd.date_range("2025-01-01", periods=len(temperatures))
     city.dates = [str(d.date()) for d in dates]
@@ -18,28 +17,28 @@ def make_city(temperatures):
 
 
 def test_predicts_four_days():
-    """The model gives 4 values (today + 3 days)."""
+    """The model gives 4 values"""
     city = make_city([10 + (i % 5) for i in range(100)])
     TrendPredictor().predict_next_days(city)
     assert len(city.prediction) == 4
 
 
 def test_constant_temperature_predicts_same_value():
-    """If the temperature never changes, the prediction is the same value."""
+    """Same temperature every day gives the same prediction"""
     city = make_city([15.0] * 100)
     TrendPredictor().predict_next_days(city)
     assert city.prediction == [15.0, 15.0, 15.0, 15.0]
 
 
 def test_follows_a_linear_trend():
-    """If the temperature goes up 0.5 every day, the model continues it."""
+    """If it goes up 0.5 every day the model continues the line"""
     city = make_city([0.5 * i for i in range(100)])
     TrendPredictor().predict_next_days(city)
     assert city.prediction == pytest.approx([50.0, 50.5, 51.0, 51.5], abs=0.1)
 
 
 def test_missing_values_are_filled():
-    """Empty values (None) are filled and do not break the model."""
+    """Empty values do not break the model"""
     temps = [15.0] * 100
     temps[50] = None
     temps[-1] = None
@@ -49,14 +48,14 @@ def test_missing_values_are_filled():
 
 
 def test_not_enough_data_gives_empty_prediction():
-    """With very few days there is no prediction."""
+    """With very few days there is no prediction"""
     city = make_city([10, 11, 12, 13, 14])
     TrendPredictor().predict_next_days(city)
     assert city.prediction == []
 
 
 def test_make_table():
-    """The table has the correct lags and the correct target."""
+    """The table has the right lags and target"""
     predictor = TrendPredictor()
     temps = predictor.get_temperatures(make_city(range(20)))
     X, y = predictor.make_table(temps, 2)
@@ -67,7 +66,7 @@ def test_make_table():
 
 
 def test_evaluate_returns_errors():
-    """evaluate returns the error of the model and of the simple guess."""
+    """evaluate returns the model error and the simple guess error"""
     city = make_city([10 + (i % 5) for i in range(200)])
     errors = TrendPredictor().evaluate(city)
     assert set(errors) == {"model", "same_as_today"}
@@ -75,7 +74,7 @@ def test_evaluate_returns_errors():
 
 
 def test_evaluate_is_perfect_on_a_linear_trend():
-    """On a straight line the model error is 0."""
+    """On a straight line the model error is 0"""
     city = make_city([0.5 * i for i in range(200)])
     errors = TrendPredictor().evaluate(city)
     assert errors["model"] == pytest.approx(0, abs=0.01)
@@ -83,6 +82,6 @@ def test_evaluate_is_perfect_on_a_linear_trend():
 
 
 def test_evaluate_without_enough_data_returns_none():
-    """With less than 100 days evaluate returns None."""
+    """With less than 100 days evaluate returns None"""
     city = make_city([10] * 50)
     assert TrendPredictor().evaluate(city) is None

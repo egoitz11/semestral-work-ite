@@ -41,7 +41,8 @@ Tokyo, Washington D.C., Mexico City, Buenos Aires and Canberra.
 - **Input:** the name of a city, chosen from the list. The user doesn't write
   anything else. The program downloads the temperatures by itself.
 - **Output:** a chart with three lines (temperature in °C for each day) and a
-  text with the average error of our model in the last 60 days.
+  text with the average error of our model in the last 60 days. The text is
+  green if our model is better than guessing the same as today, red if not.
 - If there is no internet or the API fails, the message *"Error fetching data
   from API."* appears in red and no chart is shown.
 
@@ -121,7 +122,7 @@ src/
   display.py          Window and chart
 tests/                Automatic tests
 test_main.py          Runs all the tests
-docs/                 Tests explanation and diagrams
+docs/                 Tests explanation
 ```
 
 ## License

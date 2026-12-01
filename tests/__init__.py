@@ -1,1 +1,1 @@
-"""Automated tests for the Weather Trend Predictor."""
+"""Tests of the Weather Trend Predictor"""

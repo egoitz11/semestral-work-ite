@@ -1,8 +1,4 @@
-"""Start the Weather Trend Predictor.
-
-Usage:
-    python main.py
-"""
+"""Starts the Weather Trend Predictor, run it with python main.py"""
 
 from src.city_catalog import CityCatalog
 from src.api_client import WeatherAPIClient
@@ -10,7 +6,7 @@ from src.display import DisplayWindow
 from src.predictor import TrendPredictor
 
 def main():
-    """Create the objects and open the window."""
+    """Create the objects and open the window"""
     catalog = CityCatalog()
     api = WeatherAPIClient()
     predictor = TrendPredictor()
